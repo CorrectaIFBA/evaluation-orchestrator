@@ -8,9 +8,10 @@ data class PreviewExecution(
     val assessmentId: String,
     val questionId: String,
     val studentProfileId: String,
+    val revision: Long,
     val compilationMessage: String? = null,
     val testCaseResults: MutableList<PreviewExecutionTestCaseResult> = mutableListOf(),
-    val status: EvaluationStatus,
+    val status: PreviewExecutionStatus,
     val createdAt: Instant,
     val updatedAt: Instant,
 )

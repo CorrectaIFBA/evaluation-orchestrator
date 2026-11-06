@@ -3,11 +3,13 @@ package io.correcta.evaluation.models.request
 import io.correcta.evaluation.models.enums.EvaluationType
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.PositiveOrZero
 
 data class TriggerEvaluationRequest(
     @field:Schema(description = "Evaluation type. PARTIAL saves result in the Redis cache, FINAL saves result in the database and sends the result to the assessment service.", example = "PARTIAL")
-    @field:NotBlank(message = "The evaluation type is required")
-    val type: EvaluationType,
+    @field:NotNull(message = "The evaluation type is required")
+    var type: EvaluationType,
 
     @field:Schema(description = "Submitted source code.")
     @field:NotBlank(message = "The source code is required")
@@ -16,6 +18,10 @@ data class TriggerEvaluationRequest(
     @field:Schema(description = "Programming language of the source code.", example = "C")
     @field:NotBlank(message = "The programming language is required")
     val language: String,
+
+    @field:Schema(description = "Workspace code revision being executed.")
+    @field:PositiveOrZero(message = "The revision must not be negative")
+    val revision: Long,
 
     @field:Schema(description = "Submission id. Optional, used only for FINAL evaluations.")
     val submissionId: String? = null,

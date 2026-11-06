@@ -19,7 +19,7 @@ class EvaluationRequestedListener(
     private val log: Logger = LoggerFactory.getLogger(EvaluationRequestedListener::class.java)
 
     @RabbitListener(queues = [EvaluationMessaging.TRIGGER_EVALUATION_QUEUE])
-    fun onSessionEnded(message: Message) {
+    fun onEvaluationRequested(message: Message) {
         val request = objectMapper.readValue<TriggerEvaluationRequest>(message.body)
 
         log.info(
