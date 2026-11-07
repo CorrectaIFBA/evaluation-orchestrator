@@ -7,6 +7,7 @@ class DispatchWorkerRequest(
     val dispatcherId: String, // submission or preview execution id
     val dispatchingType: EvaluationType,
 
+    val harness: String,
     val sourceCode: String,
     val language: String,
 

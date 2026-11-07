@@ -9,6 +9,7 @@ import io.correcta.evaluation.messaging.outbox.Outbox
 import io.correcta.evaluation.messaging.outbox.OutboxMessageRepository
 import io.correcta.evaluation.models.enums.EvaluationType
 import io.correcta.evaluation.models.request.TriggerEvaluationRequest
+import io.correcta.evaluation.models.response.clients.AssessmentQuestionResponse
 import jakarta.validation.Validation
 import java.time.Clock
 import java.time.Duration
@@ -49,8 +50,13 @@ class PreviewEvaluationServiceTests {
         workspaceId = "w1", assessmentId = "a1", questionId = "q1", studentProfileId = "s1",
     )
 
+    private val question = AssessmentQuestionResponse(
+        id = "q1", assessmentId = "a1", language = "C", harness = "", testcases = emptyList(),
+    )
+
     init {
         `when`(redis.opsForValue()).thenReturn(values)
+        `when`(client.getQuestion(anyString(), anyString(), anyString(), anyList())).thenReturn(question)
     }
 
     private fun lockAcquired(acquired: Boolean) {
@@ -72,13 +78,13 @@ class PreviewEvaluationServiceTests {
         lockAcquired(false)
 
         assertFailsWith<ConflictException> { service.execute(request) }
-        verify(client, never()).getTestcases(anyString(), anyString(), anyList())
+        verify(client, never()).getQuestion(anyString(), anyString(), anyString(), anyList())
     }
 
     @Test
     fun `releases the lock when the assessment lookup fails`() {
         lockAcquired(true)
-        `when`(client.getTestcases(anyString(), anyString(), anyList())).thenThrow(IllegalStateException("down"))
+        `when`(client.getQuestion(anyString(), anyString(), anyString(), anyList())).thenThrow(IllegalStateException("down"))
 
         assertFailsWith<IllegalStateException> { service.execute(request) }
 
@@ -89,7 +95,6 @@ class PreviewEvaluationServiceTests {
     @Test
     fun `marks failed and releases the lock when the outbox write fails`() {
         lockAcquired(true)
-        `when`(client.getTestcases(anyString(), anyString(), anyList())).thenReturn(emptyList())
         Mockito.doThrow(IllegalStateException("db")).`when`(outboxSpy).enqueue(anyString(), anyString(), any<Any>() ?: Unit)
 
         assertFailsWith<IllegalStateException> { service.execute(request) }

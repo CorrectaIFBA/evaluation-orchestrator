@@ -40,9 +40,10 @@ class PreviewEvaluationService(
         }
 
         try {
-            val testCases = assessmentClient.getTestcases(
+            val question = assessmentClient.getQuestion(
                 assessmentId = request.assessmentId,
                 questionId = request.questionId,
+                language = request.language.uppercase(),
                 types = listOf(TestcaseType.PUBLIC, TestcaseType.PRIVATE)
             )
 
@@ -69,9 +70,10 @@ class PreviewEvaluationService(
                     DispatchWorkerRequest(
                         dispatcherId = executionId,
                         dispatchingType = request.type,
+                        harness = question.harness,
                         sourceCode = request.sourceCode,
                         language = request.language,
-                        testCases = testCases
+                        testCases = question.testcases
                     )
                 )
             } catch (exception: Exception) {
