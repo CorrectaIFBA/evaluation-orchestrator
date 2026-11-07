@@ -10,8 +10,12 @@ data class PreviewExecution(
     val studentProfileId: String,
     val revision: Long,
     val compilationMessage: String? = null,
+    val compilationSucceeded: Boolean? = null,
+    val errorMessage: String? = null,
+    val testCases: List<PreviewExecutionTestCase> = emptyList(),
     val testCaseResults: MutableList<PreviewExecutionTestCaseResult> = mutableListOf(),
     val status: PreviewExecutionStatus,
+    val lastSequenceNumber: Long? = null,
     val createdAt: Instant,
     val updatedAt: Instant,
 )

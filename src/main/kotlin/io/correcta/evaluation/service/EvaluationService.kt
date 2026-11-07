@@ -1,5 +1,6 @@
 package io.correcta.evaluation.service
 
+import io.correcta.evaluation.messaging.events.models.EvaluationEvent
 import io.correcta.evaluation.models.enums.EvaluationType
 import io.correcta.evaluation.models.request.PaginationRequest
 import io.correcta.evaluation.models.request.TriggerEvaluationRequest
@@ -36,6 +37,13 @@ class EvaluationService(
         when (request.type) {
             EvaluationType.PARTIAL -> previewEvaluationService.execute(request)
             EvaluationType.FINAL -> log.error("FINAL evaluation is not implemented yet. Request: $request")
+        }
+    }
+
+    fun onEvaluationEvent(event: EvaluationEvent) {
+        when (event.dispatchingType) {
+            EvaluationType.PARTIAL -> previewEvaluationService.applyEvent(event)
+            EvaluationType.FINAL -> log.error("FINAL evaluation is not implemented yet. Event: $event")
         }
     }
 

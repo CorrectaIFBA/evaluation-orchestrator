@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import io.correcta.evaluation.clients.AssessmentClient
 import io.correcta.evaluation.config.PreviewExecutionProperties
-import io.correcta.evaluation.exceptions.ConflictException
 import io.correcta.evaluation.messaging.outbox.Outbox
 import io.correcta.evaluation.messaging.outbox.OutboxMessageRepository
 import io.correcta.evaluation.models.enums.EvaluationType
@@ -74,11 +73,14 @@ class PreviewEvaluationServiceTests {
     }
 
     @Test
-    fun `rejects a second execution while the lock is held`() {
+    fun `ignores a second execution while the lock is held`() {
         lockAcquired(false)
 
-        assertFailsWith<ConflictException> { service.execute(request) }
+        service.execute(request)
+
         verify(client, never()).getQuestion(anyString(), anyString(), anyString(), anyList())
+        verify(outboxSpy, never()).enqueue(anyString(), anyString(), any<Any>() ?: Unit)
+        verify(values, never()).set(anyString(), anyString(), any(Duration::class.java))
     }
 
     @Test
@@ -99,7 +101,9 @@ class PreviewEvaluationServiceTests {
 
         assertFailsWith<IllegalStateException> { service.execute(request) }
 
-        verify(values, times(2)).set(anyString(), anyString(), any(Duration::class.java))
+        // QUEUED, then FAILED; only the QUEUED save moves the workspace's latest-preview pointer.
+        verify(values, times(2)).set(contains("preview:execution:"), anyString(), any(Duration::class.java))
+        verify(values).set(eq("preview:latest:workspace:w1"), anyString(), any(Duration::class.java))
         verify(redis).execute(any<RedisScript<Long>>(), anyList(), anyString())
     }
 
